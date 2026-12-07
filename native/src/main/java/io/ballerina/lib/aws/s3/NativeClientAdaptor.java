@@ -274,10 +274,7 @@ public class NativeClientAdaptor {
         return result;
     }
 
-    /**
-     * Builds the S3 client: region, credentials, endpoint overrides and the shared client settings (proxy, TLS,
-     * timeout, retry, pool).
-     */
+    // Builds the S3 client with endpoint overrides and the shared client settings
     static S3Client createS3Client(Region region, AwsCredentialsProvider credentialsProvider,
                                    BMap<BString, Object> endpointConfig, ClientSettings settings) {
         S3ClientBuilder builder = S3Client.builder()
@@ -298,11 +295,10 @@ public class NativeClientAdaptor {
             Object authObj = config.get(AUTH);
             Region awsRegion = Region.of(region);
 
-            // Validate the shared client settings (proxy, secureSocket, timeout, retryConfig, poolConfig) first, so
-            // invalid values are reported at init and not on the first request.
+            // Validate first so invalid settings fail at init
             ClientSettings settings = ClientSettings.from(config);
 
-            // The same settings apply to the STS/SSO calls of the credential provider.
+            // The credential provider's STS/SSO calls use the same settings
             AwsCredentialsProvider credentialsProvider = ProviderFactory.buildProvider(authObj, settings);
             try {
                 BMap<BString, Object> endpointConfig = null;

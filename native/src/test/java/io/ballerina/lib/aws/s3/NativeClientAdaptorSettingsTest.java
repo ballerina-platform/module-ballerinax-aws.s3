@@ -37,10 +37,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Checks that the shared client settings reach the S3 client built by {@link NativeClientAdaptor}: every test
- * sends a real {@code ListBuckets} request to a local stub that stands in for S3.
- */
+// Sends real ListBuckets requests to a local stub S3 to check the shared client settings reach the S3 client.
 class NativeClientAdaptorSettingsTest {
 
     private static final String TLS_DIR = "src/test/resources/tls/";

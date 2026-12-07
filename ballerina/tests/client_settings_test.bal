@@ -14,9 +14,7 @@
 // specific language governing permissions and limitations
 // under the License.
 
-// Tests for the client settings (proxy, secureSocket, timeout, retryConfig, poolConfig). They do not need AWS: the
-// S3 endpoint is a local HTTPS stub with a self-signed certificate (CN=localhost). The proxy path (CONNECT tunnel to
-// the S3 host) is covered by the Java tests in native/src/test.
+// Client settings tests against a local self-signed HTTPS stub S3; the proxy tunnel is covered in native/src/test.
 
 import ballerina/http;
 import ballerina/test;

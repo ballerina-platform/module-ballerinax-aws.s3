@@ -9,8 +9,7 @@ keywords = ["Cloud/Object Storage", "Cost/Paid", "Vendor/Amazon", "Area/Storage 
 icon = "icon.png"
 repository = "https://github.com/ballerina-platform/module-ballerinax-aws.s3"
 
-# TEMPORARY: resolve the unreleased shared ballerinax/aws 1.2.0 from the local Ballerina repository
-# (bal push --repository=local). Remove this block once aws 1.2.0 is published to Ballerina Central.
+# TEMPORARY: local aws 1.2.0; remove once released to Central
 [[dependency]]
 org = "ballerinax"
 name = "aws"
