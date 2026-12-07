@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## Unreleased
 
+### Added
+
+- Add the `proxy`, `secureSocket`, `timeout`, `retryConfig` and `poolConfig` client settings to `ConnectionConfig`. They use the shared `aws:ProxyConfig`, `aws:ClientSecureSocket`, `aws:RetryConfig` and `aws:PoolConfig` types of `ballerinax/aws` 1.2.0 and apply to the S3 client and to the STS/SSO calls of the credential provider. Invalid settings are reported when the client is initialized
+
+### Changed
+
+- Updated the `ballerinax/aws` dependency to 1.2.0
+
 ## [4.1.1] - 2026-10-18
 
 ### Changed

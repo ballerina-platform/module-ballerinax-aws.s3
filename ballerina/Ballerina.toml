@@ -2,12 +2,20 @@
 distribution = "2201.14.0"
 org = "ballerinax"
 name = "aws.s3"
-version = "4.1.1"
+version = "4.2.0"
 license = ["Apache-2.0"]
 authors = ["Ballerina"]
 keywords = ["Cloud/Object Storage", "Cost/Paid", "Vendor/Amazon", "Area/Storage & File Management", "Type/Connector"]
 icon = "icon.png"
 repository = "https://github.com/ballerina-platform/module-ballerinax-aws.s3"
+
+# TEMPORARY: resolve the unreleased shared ballerinax/aws 1.2.0 from the local Ballerina repository
+# (bal push --repository=local). Remove this block once aws 1.2.0 is published to Ballerina Central.
+[[dependency]]
+org = "ballerinax"
+name = "aws"
+version = "1.2.0"
+repository = "local"
 
 [platform.java25]
 graalvmCompatible = true
@@ -15,8 +23,8 @@ graalvmCompatible = true
 [[platform.java25.dependency]]
 groupId = "io.ballerina.lib.aws.s3"
 artifactId = "aws.s3-native"
-version = "4.1.1"
-path = "../native/build/libs/aws.s3-native-4.1.1.jar"
+version = "4.2.0"
+path = "../native/build/libs/aws.s3-native-4.2.0-SNAPSHOT.jar"
 
 [[platform.java25.dependency]]
 groupId = "software.amazon.awssdk"
