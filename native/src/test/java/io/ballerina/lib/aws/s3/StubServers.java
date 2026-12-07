@@ -35,50 +35,26 @@ import java.security.KeyStore;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executors;
-import java.util.concurrent.atomic.AtomicInteger;
 import javax.net.ssl.KeyManagerFactory;
 import javax.net.ssl.SSLContext;
 
 /**
- * Local HTTP and HTTPS servers that stand in for STS (and for a forward proxy) in the tests. They answer every
- * request with a canned STS response unless a custom handler is given, and record what they received.
+ * A local HTTPS server standing in for S3 and a CONNECT proxy, for the tests.
  */
 public final class StubServers {
-
-    public static final String CALLER_IDENTITY_RESPONSE =
-            "<GetCallerIdentityResponse xmlns=\"https://sts.amazonaws.com/doc/2011-06-15/\">"
-                    + "<GetCallerIdentityResult><Arn>arn:aws:iam::111111111111:user/test</Arn>"
-                    + "<UserId>TESTUSER</UserId><Account>111111111111</Account></GetCallerIdentityResult>"
-                    + "<ResponseMetadata><RequestId>stub</RequestId></ResponseMetadata>"
-                    + "</GetCallerIdentityResponse>";
-
-    public static final String ASSUME_ROLE_RESPONSE =
-            "<AssumeRoleResponse xmlns=\"https://sts.amazonaws.com/doc/2011-06-15/\"><AssumeRoleResult>"
-                    + "<Credentials><AccessKeyId>ASIASTUBPROXIED</AccessKeyId>"
-                    + "<SecretAccessKey>stubSecret</SecretAccessKey><SessionToken>stubToken</SessionToken>"
-                    + "<Expiration>2099-01-01T00:00:00Z</Expiration></Credentials></AssumeRoleResult>"
-                    + "<ResponseMetadata><RequestId>stub</RequestId></ResponseMetadata></AssumeRoleResponse>";
 
     private StubServers() {
     }
 
     /**
-     * A started server plus a log of the requests it received.
+     * A started HTTPS server.
      */
     public static final class Stub implements AutoCloseable {
         private final HttpServer server;
-        private final List<String> requestUris = new CopyOnWriteArrayList<>();
-        private final List<String> proxyAuthorizations = new CopyOnWriteArrayList<>();
-        private final List<String> hostHeaders = new CopyOnWriteArrayList<>();
-        private final AtomicInteger requests = new AtomicInteger();
 
         private Stub(HttpServer server, HttpHandler handler) {
             this.server = server;
             server.createContext("/", exchange -> {
-                requests.incrementAndGet();
-                requestUris.add(exchange.getRequestURI().toString());
-                hostHeaders.add(String.valueOf(exchange.getRequestHeaders().getFirst("Host")));
-                proxyAuthorizations.add(String.valueOf(exchange.getRequestHeaders().getFirst("Proxy-Authorization")));
                 try (InputStream in = exchange.getRequestBody()) {
                     in.readAllBytes();
                 }
@@ -94,25 +70,6 @@ public final class StubServers {
 
         public int port() {
             return server.getAddress().getPort();
-        }
-
-        public int requestCount() {
-            return requests.get();
-        }
-
-        /**
-         * Request targets as seen by the server: absolute URIs when it was used as a forward proxy.
-         */
-        public List<String> requestUris() {
-            return requestUris;
-        }
-
-        public List<String> hostHeaders() {
-            return hostHeaders;
-        }
-
-        public List<String> proxyAuthorizations() {
-            return proxyAuthorizations;
         }
 
         @Override
@@ -233,10 +190,6 @@ public final class StubServers {
         try (var out = exchange.getResponseBody()) {
             out.write(bytes);
         }
-    }
-
-    public static Stub http(HttpHandler handler) throws IOException {
-        return new Stub(HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0), handler);
     }
 
     /**
