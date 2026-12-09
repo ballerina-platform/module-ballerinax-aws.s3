@@ -82,11 +82,15 @@ isolated function testInitUsingDefaultCredentials() returns error? {
     Client _ = check new (connectionConfig);
 }
 
+// Set once the integration bucket exists, so the suite cleanup only calls AWS when there is something to clean
+boolean testBucketCreated = false;
+
 @test:Config {}
 function testCreateBucket() returns error? {
     CreateBucketConfig bucketConfig = {acl: PRIVATE};
     error? result = s3Client->createBucket(testBucketName, bucketConfig);
     test:assertTrue(result !is error);
+    testBucketCreated = true;
 }
 
 @test:Config {
@@ -1831,6 +1835,10 @@ function testUploadPartWithRecordCsvFileFormatError() returns error? {
 
 @test:AfterSuite {}
 function testDeleteBucket() returns error? {
+    // Nothing to clean when the bucket was never created (e.g. only the local client-settings group ran)
+    if !testBucketCreated {
+        return;
+    }
     // Clean up any remaining objects before deleting bucket
     ListObjectsResponse|error listResult = s3Client->listObjects(testBucketName);
     if listResult is ListObjectsResponse {
