@@ -9,13 +9,6 @@ keywords = ["Cloud/Object Storage", "Cost/Paid", "Vendor/Amazon", "Area/Storage 
 icon = "icon.png"
 repository = "https://github.com/ballerina-platform/module-ballerinax-aws.s3"
 
-# TEMPORARY: local aws 1.2.0; remove once released to Central
-[[dependency]]
-org = "ballerinax"
-name = "aws"
-version = "1.2.0"
-repository = "local"
-
 [platform.java25]
 graalvmCompatible = true
 
