@@ -25,16 +25,9 @@ public type ConnectionConfig record {|
     aws:Region|string region = aws:US_EAST_1;
     # Optional endpoint configuration for FIPS, dualstack, or custom endpoint overrides (e.g., LocalStack)
     aws:EndpointConfig endpoint?;
-    # Forward proxy for S3 and STS/SSO calls; overrides the `HTTP_PROXY`/`HTTPS_PROXY`/`NO_PROXY` env variables
-    aws:ProxyConfig proxy?;
-    # TLS trust settings (e.g. a custom CA certificate) for S3 and STS/SSO calls
-    aws:ClientSecureSocket secureSocket?;
-    # Connection and read timeout in seconds
-    decimal timeout?;
-    # Retry settings
-    aws:RetryConfig retryConfig?;
-    # Connection pool settings
-    aws:PoolConfig poolConfig?;
+    // HTTP client settings (`proxy`, `secureSocket`, `timeout`, `retryConfig` and `poolConfig`) for the S3 client and the
+    // STS/SSO credential calls
+    *aws:ClientConfig;
 |};
 
 

@@ -58,6 +58,11 @@ class NativeClientAdaptorSettingsTest {
         return map;
     }
 
+    // The settings as initClient reads them: from the ConnectionConfig map, which includes aws:ClientConfig
+    private static ClientSettings settings(Object... keyValues) {
+        return ClientSettings.from(map(keyValues));
+    }
+
     private static S3Client client(String endpoint, ClientSettings settings) {
         return NativeClientAdaptor.createS3Client(Region.US_EAST_1,
                 StaticCredentialsProvider.create(AwsBasicCredentials.create("AKIATEST", "secret")),
@@ -74,10 +79,10 @@ class NativeClientAdaptorSettingsTest {
     void requestGoesThroughTheProxyToTheS3Host() throws Exception {
         try (StubServers.Stub s3 = StubServers.https(respondWith(200, LIST_BUCKETS_RESPONSE));
              StubServers.ConnectProxy proxy = new StubServers.ConnectProxy()) {
-            ClientSettings settings = ClientSettings.of(
-                    map("host", "127.0.0.1", "port", (long) proxy.port(), "userName", "proxyUser",
+            ClientSettings settings = settings(
+                    "proxy", map("host", "127.0.0.1", "port", (long) proxy.port(), "userName", "proxyUser",
                             "password", "proxyPass"),
-                    map("cert", TLS_DIR + "server.pem"), null, null, null);
+                    "secureSocket", map("cert", TLS_DIR + "server.pem"));
             assertEquals("stub-bucket", listFirstBucket("https://localhost:" + s3.port(), settings));
             assertEquals(List.of("localhost:" + s3.port()), proxy.connectTargets());
             assertTrue(proxy.proxyAuthorizations().get(0).startsWith("Basic "));
@@ -95,25 +100,24 @@ class NativeClientAdaptorSettingsTest {
     @Test
     void selfSignedEndpointIsAcceptedWithTheCert() throws Exception {
         try (StubServers.Stub s3 = StubServers.https(respondWith(200, LIST_BUCKETS_RESPONSE))) {
-            ClientSettings settings = ClientSettings.of(null, map("cert", TLS_DIR + "server.pem"), null, null,
-                    null);
+            ClientSettings settings = settings("secureSocket", map("cert", TLS_DIR + "server.pem"));
             assertEquals("stub-bucket", listFirstBucket("https://localhost:" + s3.port(), settings));
         }
     }
 
     @Test
     void unreadableCertFailsWhenTheClientIsBuilt() {
-        ClientSettings settings = ClientSettings.of(null, map("cert", "no/such/file.pem"), null, null, null);
+        ClientSettings settings = settings("secureSocket", map("cert", "no/such/file.pem"));
         assertThrows(IllegalArgumentException.class, () -> client("https://localhost:1", settings));
     }
 
     @Test
     void invalidSettingsAreRejectedBeforeAnyRequest() {
         assertThrows(IllegalArgumentException.class,
-                () -> ClientSettings.of(map("host", "proxy", "port", 70000L), null, null, null, null));
+                () -> settings("proxy", map("host", "proxy", "port", 70000L)));
         assertThrows(IllegalArgumentException.class,
-                () -> ClientSettings.of(null, null, ValueCreator.createDecimalValue("-1"), null, null));
+                () -> settings("timeout", ValueCreator.createDecimalValue("-1")));
         assertThrows(IllegalArgumentException.class,
-                () -> ClientSettings.of(null, null, null, map("count", -1L), null));
+                () -> settings("retryConfig", map("count", -1L)));
     }
 }
