@@ -30,6 +30,18 @@ dependencies {
     implementation group: 'org.ballerinalang', name: 'ballerina-runtime', version: "${ballerinaLangVersion}"
     implementation group: 'software.amazon.awssdk', name: 's3', version: "${awsS3SdkVersion}"
     compileOnly group: 'io.ballerina.lib', name: 'aws-native', version: "${stdlibAwsVersion}"
+
+    testImplementation group: 'io.ballerina.lib', name: 'aws-native', version: "${stdlibAwsVersion}"
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.3'
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        events 'failed', 'passed', 'skipped'
+        exceptionFormat 'full'
+    }
 }
 
 jar {

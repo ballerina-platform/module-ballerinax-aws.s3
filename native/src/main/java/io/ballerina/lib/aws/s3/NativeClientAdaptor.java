@@ -16,6 +16,8 @@
 
 package io.ballerina.lib.aws.s3;
 
+import io.ballerina.lib.aws.ClientConfigUtils;
+import io.ballerina.lib.aws.ClientSettings;
 import io.ballerina.lib.aws.EndpointConfigUtils;
 import io.ballerina.lib.aws.auth.ProviderFactory;
 import io.ballerina.lib.aws.s3.observability.S3MetricsUtil;
@@ -272,6 +274,20 @@ public class NativeClientAdaptor {
         return result;
     }
 
+    // Builds the S3 client with endpoint overrides and the shared client settings
+    static S3Client createS3Client(Region region, AwsCredentialsProvider credentialsProvider,
+                                   BMap<BString, Object> endpointConfig, ClientSettings settings) {
+        S3ClientBuilder builder = S3Client.builder()
+                .region(region)
+                .credentialsProvider(credentialsProvider)
+                .crossRegionAccessEnabled(true);
+        if (endpointConfig != null) {
+            EndpointConfigUtils.applyEndpointConfig(builder, endpointConfig);
+        }
+        ClientConfigUtils.applyClientConfig(builder, settings);
+        return builder.build();
+    }
+
     // Client Initialization Method
     public static Object initClient(Environment env, BObject clientObj, BMap<BString, Object> config) {
         try {
@@ -279,23 +295,21 @@ public class NativeClientAdaptor {
             Object authObj = config.get(AUTH);
             Region awsRegion = Region.of(region);
 
-            AwsCredentialsProvider credentialsProvider = ProviderFactory.buildProvider(authObj);
-            try {
-                S3ClientBuilder builder = S3Client.builder()
-                        .region(awsRegion)
-                        .credentialsProvider(credentialsProvider)
-                        .crossRegionAccessEnabled(true);
+            // Validate first so invalid settings fail at init
+            ClientSettings settings = ClientSettings.from(config);
 
+            // The credential provider's STS/SSO calls use the same settings
+            AwsCredentialsProvider credentialsProvider = ProviderFactory.buildProvider(authObj, settings);
+            try {
                 BMap<BString, Object> endpointConfig = null;
                 Object endpointObj = config.get(ENDPOINT);
                 if (endpointObj instanceof BMap) {
                     @SuppressWarnings("unchecked")
                     BMap<BString, Object> typedEndpointConfig = (BMap<BString, Object>) endpointObj;
                     endpointConfig = typedEndpointConfig;
-                    EndpointConfigUtils.applyEndpointConfig(builder, endpointConfig);
                 }
 
-                S3Client s3Client = builder.build();
+                S3Client s3Client = createS3Client(awsRegion, credentialsProvider, endpointConfig, settings);
 
                 clientObj.addNativeData(NATIVE_CLIENT, s3Client);
                 clientObj.addNativeData(NATIVE_CREDENTIALS_PROVIDER, credentialsProvider);

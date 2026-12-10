@@ -25,6 +25,9 @@ public type ConnectionConfig record {|
     aws:Region|string region = aws:US_EAST_1;
     # Optional endpoint configuration for FIPS, dualstack, or custom endpoint overrides (e.g., LocalStack)
     aws:EndpointConfig endpoint?;
+    // HTTP client settings (`proxy`, `secureSocket`, `timeout`, `retryConfig` and `poolConfig`) for the S3 client and the
+    // STS/SSO credential calls
+    *aws:ClientConfig;
 |};
 
 
