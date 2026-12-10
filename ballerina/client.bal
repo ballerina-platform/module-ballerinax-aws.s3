@@ -31,7 +31,7 @@ public isolated client class Client {
     # + return - An Error if initialization fails
     public isolated function init(*ConnectionConfig config) returns Error? {
         // The S3 and STS/SSO clients are built natively, so the TLS warning is logged here, once per client
-        aws:logInsecureClientConfig(config?.secureSocket);
+        aws:logInsecureClientConfig(config?.secureSocket, "aws.s3");
         return initClient(self, config);
     }
 
