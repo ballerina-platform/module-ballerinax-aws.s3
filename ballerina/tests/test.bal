@@ -82,15 +82,16 @@ isolated function testInitUsingDefaultCredentials() returns error? {
     Client _ = check new (connectionConfig);
 }
 
-// Set once the integration bucket exists, so the suite cleanup only calls AWS when there is something to clean
-boolean testBucketCreated = false;
+// Set before the integration bucket is created, so the suite cleanup calls AWS only when a bucket may exist. It is set
+// before the call, so a bucket created by AWS whose response was lost is still cleaned up (the cleanup ignores errors)
+boolean testBucketCreationAttempted = false;
 
 @test:Config {}
 function testCreateBucket() returns error? {
     CreateBucketConfig bucketConfig = {acl: PRIVATE};
+    testBucketCreationAttempted = true;
     error? result = s3Client->createBucket(testBucketName, bucketConfig);
     test:assertTrue(result !is error);
-    testBucketCreated = true;
 }
 
 @test:Config {
@@ -1835,8 +1836,8 @@ function testUploadPartWithRecordCsvFileFormatError() returns error? {
 
 @test:AfterSuite {}
 function testDeleteBucket() returns error? {
-    // Nothing to clean when the bucket was never created (e.g. only the local client-settings group ran)
-    if !testBucketCreated {
+    // Nothing to clean when no bucket creation was attempted (e.g. only the local client-settings group ran)
+    if !testBucketCreationAttempted {
         return;
     }
     // Clean up any remaining objects before deleting bucket
