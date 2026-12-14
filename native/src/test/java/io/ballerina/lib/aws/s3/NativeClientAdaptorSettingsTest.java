@@ -34,6 +34,7 @@ import java.util.List;
 
 import static io.ballerina.lib.aws.s3.StubServers.respondWith;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -109,6 +110,33 @@ class NativeClientAdaptorSettingsTest {
     void unreadableCertFailsWhenTheClientIsBuilt() {
         ClientSettings settings = settings("secureSocket", map("cert", "no/such/file.pem"));
         assertThrows(IllegalArgumentException.class, () -> client("https://localhost:1", settings));
+    }
+
+    @Test
+    void credentialProviderUsesTheConnectionSettingsWithoutAnOverride() {
+        ClientSettings settings = settings("timeout", ValueCreator.createDecimalValue("20"));
+        assertSame(settings, NativeClientAdaptor.credentialProviderSettings(map("region", "us-east-1"), settings));
+    }
+
+    @Test
+    void credentialProviderUsesTheOverrideAsGiven() {
+        BMap<BString, Object> config = map(
+                "proxy", map("host", "service-proxy", "port", 3128L),
+                "timeout", ValueCreator.createDecimalValue("20"),
+                "credentialProviderConfig", map("timeout", ValueCreator.createDecimalValue("5")));
+        String providerSettings = NativeClientAdaptor.credentialProviderSettings(config, ClientSettings.from(config))
+                .toString();
+        // No field-by-field merge: the connection's proxy is not carried over
+        assertTrue(providerSettings.contains("proxy=null"), providerSettings);
+        assertTrue(providerSettings.contains("timeout=PT5S"), providerSettings);
+    }
+
+    @Test
+    void invalidCredentialProviderConfigIsRejected() {
+        BMap<BString, Object> config = map("credentialProviderConfig",
+                map("timeout", ValueCreator.createDecimalValue("0")));
+        assertThrows(IllegalArgumentException.class,
+                () -> NativeClientAdaptor.credentialProviderSettings(config, ClientSettings.NONE));
     }
 
     @Test

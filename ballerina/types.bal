@@ -28,6 +28,10 @@ public type ConnectionConfig record {|
     // HTTP client settings (`proxy`, `secureSocket`, `timeout`, `retryConfig` and `poolConfig`) for the S3 client and the
     // STS/SSO credential calls
     *aws:ClientConfig;
+    # Client settings for the STS and SSO calls of the credential provider (assume-role, web identity and IAM Identity
+    # Center), used as given instead of the settings above. When it is not set, those calls use the settings above.
+    # It is ignored for credentials that make no such calls
+    aws:ClientConfig credentialProviderConfig?;
 |};
 
 

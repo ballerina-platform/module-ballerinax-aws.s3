@@ -35,6 +35,7 @@ public isolated client class Client {
             // The S3 and STS/SSO clients are built natively, so the TLS warning is logged here, once per client, and
             // only when the client was created
             aws:logInsecureClientConfig(config?.secureSocket, "aws.s3");
+            aws:logInsecureClientConfig(config?.credentialProviderConfig?.secureSocket, "aws.s3");
         }
         return result;
     }

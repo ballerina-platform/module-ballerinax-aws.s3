@@ -98,6 +98,45 @@ function testAllSettingsAcceptedAtInit() returns error? {
 }
 
 @test:Config {groups: ["client-settings"]}
+function testCredentialProviderConfigAcceptedAtInit() returns error? {
+    Client s3 = check new ({
+        region: aws:US_EAST_1,
+        auth: {accessKeyId: "AKIATEST", secretAccessKey: "secret"},
+        proxy: {host: "proxy.internal", port: 3128},
+        credentialProviderConfig: {
+            secureSocket: {cert: STUB_CERT},
+            timeout: 5,
+            retryConfig: {count: 1}
+        }
+    });
+    check s3.close();
+}
+
+@test:Config {groups: ["client-settings"]}
+function testServiceCallsIgnoreCredentialProviderConfig() returns error? {
+    // The override's TLS settings are not used for S3: without its own cert the self-signed stub is rejected
+    Client s3 = check new ({
+        region: aws:US_EAST_1,
+        auth: {accessKeyId: "AKIATEST", secretAccessKey: "secret"},
+        endpoint: {customEndpoint: STUB_S3_URL},
+        credentialProviderConfig: {secureSocket: {cert: STUB_CERT}}
+    });
+    Bucket[]|Error buckets = s3->listBuckets();
+    test:assertTrue(buckets is Error, "the S3 call must not use the credential provider's TLS settings");
+    check s3.close();
+}
+
+@test:Config {groups: ["client-settings"]}
+function testInvalidCredentialProviderConfigFailsAtInit() {
+    Client|Error result = new ({
+        region: aws:US_EAST_1,
+        auth: {accessKeyId: "AKIATEST", secretAccessKey: "secret"},
+        credentialProviderConfig: {timeout: 0}
+    });
+    test:assertTrue(result is Error, "an invalid credentialProviderConfig must fail at init");
+}
+
+@test:Config {groups: ["client-settings"]}
 function testInvalidProxyPortFailsAtInit() {
     Client|Error result = new ({
         region: aws:US_EAST_1,

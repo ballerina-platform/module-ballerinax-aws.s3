@@ -105,6 +105,7 @@ public class NativeClientAdaptor {
     public static final BString AUTH = StringUtils.fromString("auth");
     public static final BString REGION = StringUtils.fromString("region");
     public static final BString ENDPOINT = StringUtils.fromString("endpoint");
+    public static final BString CREDENTIAL_PROVIDER_CONFIG = StringUtils.fromString("credentialProviderConfig");
     public static final String ACL = "acl";
     public static final String OBJECT_OWNERSHIP_KEY = "objectOwnership";
     public static final String OBJECT_LOCK_ENABLED_KEY = "objectLockEnabled";
@@ -288,6 +289,17 @@ public class NativeClientAdaptor {
         return builder.build();
     }
 
+    // The settings of the credential provider's STS/SSO clients: `credentialProviderConfig` as given when it is set,
+    // otherwise the connection's own settings
+    static ClientSettings credentialProviderSettings(BMap<BString, Object> config, ClientSettings settings) {
+        if (config.get(CREDENTIAL_PROVIDER_CONFIG) instanceof BMap<?, ?> providerConfig) {
+            @SuppressWarnings("unchecked")
+            BMap<BString, Object> typedProviderConfig = (BMap<BString, Object>) providerConfig;
+            return ClientSettings.from(typedProviderConfig);
+        }
+        return settings;
+    }
+
     // Client Initialization Method
     public static Object initClient(Environment env, BObject clientObj, BMap<BString, Object> config) {
         try {
@@ -298,8 +310,10 @@ public class NativeClientAdaptor {
             // Validate first so invalid settings fail at init
             ClientSettings settings = ClientSettings.from(config);
 
-            // The credential provider's STS/SSO calls use the same settings
-            AwsCredentialsProvider credentialsProvider = ProviderFactory.buildProvider(authObj, settings);
+            // The credential provider's STS/SSO calls use `credentialProviderConfig` when it is set, otherwise the
+            // same settings
+            AwsCredentialsProvider credentialsProvider = ProviderFactory.buildProvider(authObj,
+                    credentialProviderSettings(config, settings));
             try {
                 BMap<BString, Object> endpointConfig = null;
                 Object endpointObj = config.get(ENDPOINT);
