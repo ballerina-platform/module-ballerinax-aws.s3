@@ -151,6 +151,7 @@ To run a specific initialization test, set `enable: true` for the relevant test 
 
 ## Notes
 
-- All tests run against a real AWS S3 bucket.
+- All tests run against a real AWS S3 bucket, except the `client-settings` group, which runs against a local HTTPS stub with a self-signed certificate.
+- The stub certificate (`CN=localhost`, SAN `DNS:localhost`) is in `tests/resources/server.pem` and `server.p12` (password `changeit`), and the same files are in `native/src/test/resources/tls` for the Java tests. If you regenerate them, replace both copies.
 - The test bucket is created at the start of the suite and deleted in the `@test:AfterSuite` cleanup function, which also deletes any remaining objects first.
 - Multipart upload tests use a minimum part size of 5MB as required by the AWS S3 API for all parts except the last.

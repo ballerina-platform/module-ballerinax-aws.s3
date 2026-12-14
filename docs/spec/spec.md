@@ -121,6 +121,14 @@ The following optional `ConnectionConfig` fields tune the network behavior of th
 | `retryConfig` | `aws:RetryConfig` | `count`, `interval`, `maxWaitInterval` (seconds) and extra `statusCodes` to retry |
 | `poolConfig` | `aws:PoolConfig` | `maxActiveConnections`, `waitTime` and `minEvictableIdleTime` (seconds) |
 
+Setting `secureSocket.enable` or `secureSocket.verifyHostName` to `false` logs a warning once per client, after the client is created. With `ballerinax/aws` 1.2.1 or later the warning is logged under the `ballerinax/aws.s3` module, so a module log level in `Config.toml` hides it for this connector only:
+
+```toml
+[[ballerina.log.modules]]
+name = "ballerinax/aws.s3"
+level = "ERROR"
+```
+
 ### 2.2 Bucket Operations
 
 - `createBucket(bucketName, config)` — Creates a new S3 bucket with optional ACL, object ownership, and object lock configuration.

@@ -68,6 +68,14 @@ function testSelfSignedEndpointAcceptedWithCert() returns error? {
 }
 
 @test:Config {groups: ["client-settings"]}
+function testSelfSignedEndpointAcceptedWithTlsDisabled() returns error? {
+    Client s3 = check newStubClient({enable: false});
+    Bucket[] buckets = check s3->listBuckets();
+    test:assertEquals(buckets.length(), 1);
+    check s3.close();
+}
+
+@test:Config {groups: ["client-settings"]}
 function testSelfSignedEndpointAcceptedWithTrustStore() returns error? {
     Client s3 = check newStubClient({cert: {path: "tests/resources/server.p12", password: "changeit"}});
     Bucket[] buckets = check s3->listBuckets();
