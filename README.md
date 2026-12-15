@@ -123,7 +123,7 @@ final s3:Client s3Client = check new ({
 });
 ```
 
-To give the credential calls other settings than S3, set `credentialProviderConfig`. It is used as given, with no field-by-field merge: a field left out gets the AWS SDK default. For example, S3 through a proxy and STS directly, with no proxy and a 10-second timeout:
+To give the credential calls other settings than S3, set `credentialProviderConfig`. It is used as given, with no field-by-field merge: a field left out gets the AWS SDK default. For example, S3 through a proxy and STS with a 10-second timeout and no `proxy` (STS is then reached directly, or through `HTTP_PROXY`/`HTTPS_PROXY` when those environment variables are set):
 
 ```ballerina
 final s3:Client s3Client = check new ({
