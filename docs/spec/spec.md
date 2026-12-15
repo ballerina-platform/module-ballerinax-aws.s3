@@ -122,14 +122,6 @@ The following optional `ConnectionConfig` fields tune the network behavior of th
 | `poolConfig` | `aws:PoolConfig` | `maxActiveConnections`, `waitTime` and `minEvictableIdleTime` (seconds) |
 | `credentialProviderConfig` | `aws:ClientConfig` | Settings for the STS/SSO calls of the credential provider only (assume-role, web identity and IAM Identity Center). When set, they are used as given instead of the fields above, with no field-by-field merge: a field left out gets the AWS SDK default, and `{}` means no proxy, TLS or other overrides. When not set, those calls use the fields above. Use it when the credential calls need another route, CA or timeout than S3, for example STS through a VPC endpoint while S3 goes through a proxy. It is validated at initialization and used only for the assume-role, web identity and IAM Identity Center credentials set in `auth` |
 
-Setting `secureSocket.enable` or `secureSocket.verifyHostName` to `false` logs a warning once per client, after the client is created. The same setting in `credentialProviderConfig.secureSocket` logs its own warning, whatever the `auth`, so also with credentials that make no STS/SSO calls. The warning is logged under the `ballerinax/aws.s3` module, so a module log level in `Config.toml` hides it for this connector only:
-
-```toml
-[[ballerina.log.modules]]
-name = "ballerinax/aws.s3"
-level = "ERROR"
-```
-
 ### 2.2 Bucket Operations
 
 - `createBucket(bucketName, config)` — Creates a new S3 bucket with optional ACL, object ownership, and object lock configuration.

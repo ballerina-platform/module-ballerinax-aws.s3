@@ -137,7 +137,7 @@ final s3:Client s3Client = check new ({
 });
 ```
 
-Setting `secureSocket.enable` to `false` turns off all certificate checks, and setting `secureSocket.verifyHostName` to `false` skips only the host name check. Either logs a warning; use them only for local development and testing. See the [specification](https://github.com/ballerina-platform/module-ballerinax-aws.s3/blob/master/docs/spec/spec.md) for all fields.
+Setting `secureSocket.enable` to `false` turns off all certificate checks, and setting `secureSocket.verifyHostName` to `false` skips only the host name check. Use them only for local development and testing. See the [specification](https://github.com/ballerina-platform/module-ballerinax-aws.s3/blob/master/docs/spec/spec.md) for all fields.
 
 ### Step 3: Invoke the connector operations
 
