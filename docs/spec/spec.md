@@ -94,6 +94,42 @@ s3:Client s3 = check new ({
 });
 ```
 
+###### Example: Client behind a Proxy with a Custom CA Certificate
+
+```ballerina
+s3:Client s3 = check new ({
+    region: aws:US_EAST_1,
+    auth: {
+        accessKeyId: "AKIAEXAMPLE",
+        secretAccessKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+    },
+    proxy: {host: "proxy.internal", port: 3128},
+    secureSocket: {cert: "/etc/ssl/custom-ca.pem"},
+    timeout: 60,
+    retryConfig: {count: 3, interval: 0.5, maxWaitInterval: 10},
+    poolConfig: {maxActiveConnections: 50}
+});
+```
+
+The following optional `ConnectionConfig` fields tune the network behavior of the client. They come from the shared `aws:ClientConfig` record, which `ConnectionConfig` includes, and are applied to the S3 client. Unless `credentialProviderConfig` is set, they are also applied to the STS/SSO calls made by the credential provider. `endpoint` is not applied to those calls. Invalid values (for example an out-of-range proxy port, an unreadable certificate or key file or a negative timeout) are reported as an `s3:Error` at initialization.
+
+| Field | Type | Description |
+|---|---|---|
+| `proxy` | `aws:ProxyConfig` | Forward proxy (`host`, `port`, optional `userName`/`password`). Takes precedence over the `HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY` environment variables for these clients. With assume-role, web identity or SSO credentials and no `credentialProviderConfig`, the proxy must also allow the STS/SSO hosts; when `credentialProviderConfig` is set, those hosts must be reachable through its `proxy`; if it sets none, the AWS SDK default applies, so those calls go through the `HTTP_PROXY`/`HTTPS_PROXY` environment variables or `http.proxyHost` family of JVM system properties when they are set, and directly otherwise. STS/SSO calls that the AWS SDK makes for credentials it discovers from the environment or profile files use neither these settings nor `credentialProviderConfig` (see the `ballerinax/aws` specification) |
+| `secureSocket` | `aws:ClientSecureSocket` | TLS settings: `cert` (PEM file path or trust store) is added to the default trust anchors, `key` (key store, or `aws:CertKey` with a PEM certificate and PKCS#8 PEM private key) is the client identity for mutual TLS, `verifyHostName`, and `enable` (`false` trusts every certificate; for development only) |
+| `timeout` | `decimal` | Connection and read timeout in seconds |
+| `retryConfig` | `aws:RetryConfig` | `count`, `interval`, `maxWaitInterval` (seconds) and extra `statusCodes` to retry |
+| `poolConfig` | `aws:PoolConfig` | `maxActiveConnections`, `waitTime` and `minEvictableIdleTime` (seconds) |
+| `credentialProviderConfig` | `aws:ClientConfig` | Settings for the STS/SSO calls of the credential provider only (assume-role, web identity and IAM Identity Center). When set, they are used as given instead of the fields above, with no field-by-field merge: a field left out gets the AWS SDK default, and `{}` means no proxy, TLS or other overrides. When not set, those calls use the fields above. Use it when the credential calls need another route, CA or timeout than S3, for example STS through a VPC endpoint while S3 goes through a proxy. It is validated at initialization and used only for the assume-role, web identity and IAM Identity Center credentials set in `auth` |
+
+Setting `secureSocket.enable` or `secureSocket.verifyHostName` to `false` logs a warning once per client, after the client is created. The same setting in `credentialProviderConfig.secureSocket` logs its own warning, whatever the `auth`, so also with credentials that make no STS/SSO calls. The warning is logged under the `ballerinax/aws.s3` module, so a module log level in `Config.toml` hides it for this connector only:
+
+```toml
+[[ballerina.log.modules]]
+name = "ballerinax/aws.s3"
+level = "ERROR"
+```
+
 ### 2.2 Bucket Operations
 
 - `createBucket(bucketName, config)` — Creates a new S3 bucket with optional ACL, object ownership, and object lock configuration.

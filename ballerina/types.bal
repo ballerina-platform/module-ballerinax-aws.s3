@@ -25,6 +25,14 @@ public type ConnectionConfig record {|
     aws:Region|string region = aws:US_EAST_1;
     # Optional endpoint configuration for FIPS, dualstack, or custom endpoint overrides (e.g., LocalStack)
     aws:EndpointConfig endpoint?;
+    // HTTP client settings (`proxy`, `secureSocket`, `timeout`, `retryConfig` and `poolConfig`) for the S3 client and the
+    // STS/SSO credential calls (the latter unless `credentialProviderConfig` is set)
+    *aws:ClientConfig;
+    # Client settings for the STS and SSO calls of the credential provider (assume-role, web identity and IAM Identity
+    # Center), used as given instead of the settings above. When it is not set, those calls use the settings above.
+    # Used only for the assume-role, web identity and IAM Identity Center credentials set in `auth`. A `secureSocket`
+    # that turns off a TLS check logs a warning whatever the `auth`
+    aws:ClientConfig credentialProviderConfig?;
 |};
 
 

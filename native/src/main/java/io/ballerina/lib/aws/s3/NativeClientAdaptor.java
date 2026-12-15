@@ -16,6 +16,8 @@
 
 package io.ballerina.lib.aws.s3;
 
+import io.ballerina.lib.aws.ClientConfigUtils;
+import io.ballerina.lib.aws.ClientSettings;
 import io.ballerina.lib.aws.EndpointConfigUtils;
 import io.ballerina.lib.aws.auth.ProviderFactory;
 import io.ballerina.lib.aws.s3.observability.S3MetricsUtil;
@@ -103,6 +105,7 @@ public class NativeClientAdaptor {
     public static final BString AUTH = StringUtils.fromString("auth");
     public static final BString REGION = StringUtils.fromString("region");
     public static final BString ENDPOINT = StringUtils.fromString("endpoint");
+    public static final BString CREDENTIAL_PROVIDER_CONFIG = StringUtils.fromString("credentialProviderConfig");
     public static final String ACL = "acl";
     public static final String OBJECT_OWNERSHIP_KEY = "objectOwnership";
     public static final String OBJECT_LOCK_ENABLED_KEY = "objectLockEnabled";
@@ -272,6 +275,31 @@ public class NativeClientAdaptor {
         return result;
     }
 
+    // Builds the S3 client with endpoint overrides and the shared client settings
+    static S3Client createS3Client(Region region, AwsCredentialsProvider credentialsProvider,
+                                   BMap<BString, Object> endpointConfig, ClientSettings settings) {
+        S3ClientBuilder builder = S3Client.builder()
+                .region(region)
+                .credentialsProvider(credentialsProvider)
+                .crossRegionAccessEnabled(true);
+        if (endpointConfig != null) {
+            EndpointConfigUtils.applyEndpointConfig(builder, endpointConfig);
+        }
+        ClientConfigUtils.applyClientConfig(builder, settings);
+        return builder.build();
+    }
+
+    // The settings of the credential provider's STS/SSO clients: `credentialProviderConfig` as given when it is set,
+    // otherwise the connection's own settings
+    static ClientSettings credentialProviderSettings(BMap<BString, Object> config, ClientSettings settings) {
+        if (config.get(CREDENTIAL_PROVIDER_CONFIG) instanceof BMap<?, ?> providerConfig) {
+            @SuppressWarnings("unchecked")
+            BMap<BString, Object> typedProviderConfig = (BMap<BString, Object>) providerConfig;
+            return ClientSettings.from(typedProviderConfig);
+        }
+        return settings;
+    }
+
     // Client Initialization Method
     public static Object initClient(Environment env, BObject clientObj, BMap<BString, Object> config) {
         try {
@@ -279,23 +307,23 @@ public class NativeClientAdaptor {
             Object authObj = config.get(AUTH);
             Region awsRegion = Region.of(region);
 
-            AwsCredentialsProvider credentialsProvider = ProviderFactory.buildProvider(authObj);
-            try {
-                S3ClientBuilder builder = S3Client.builder()
-                        .region(awsRegion)
-                        .credentialsProvider(credentialsProvider)
-                        .crossRegionAccessEnabled(true);
+            // Validate first so invalid settings fail at init
+            ClientSettings settings = ClientSettings.from(config);
 
+            // The credential provider's STS/SSO calls use `credentialProviderConfig` when it is set, otherwise the
+            // same settings
+            AwsCredentialsProvider credentialsProvider = ProviderFactory.buildProvider(authObj,
+                    credentialProviderSettings(config, settings));
+            try {
                 BMap<BString, Object> endpointConfig = null;
                 Object endpointObj = config.get(ENDPOINT);
                 if (endpointObj instanceof BMap) {
                     @SuppressWarnings("unchecked")
                     BMap<BString, Object> typedEndpointConfig = (BMap<BString, Object>) endpointObj;
                     endpointConfig = typedEndpointConfig;
-                    EndpointConfigUtils.applyEndpointConfig(builder, endpointConfig);
                 }
 
-                S3Client s3Client = builder.build();
+                S3Client s3Client = createS3Client(awsRegion, credentialsProvider, endpointConfig, settings);
 
                 clientObj.addNativeData(NATIVE_CLIENT, s3Client);
                 clientObj.addNativeData(NATIVE_CREDENTIALS_PROVIDER, credentialsProvider);

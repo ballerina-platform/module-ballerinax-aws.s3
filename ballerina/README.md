@@ -96,6 +96,41 @@ final s3:Client s3Client = check new ({
 });
 ```
 
+#### Client settings
+
+The optional `proxy`, `secureSocket`, `timeout`, `retryConfig` and `poolConfig` fields of `ConnectionConfig` (from `aws:ClientConfig`) apply to the S3 client and, unless `credentialProviderConfig` is set, to the STS and IAM Identity Center calls of assume-role, web identity and SSO credentials. For example, behind a proxy with a custom CA certificate:
+
+```ballerina
+final s3:Client s3Client = check new ({
+    region: aws:US_EAST_1,
+    auth: {
+        accessKeyId: "<ACCESS_KEY_ID>",
+        secretAccessKey: "<SECRET_ACCESS_KEY>"
+    },
+    proxy: {host: "proxy.internal", port: 3128},
+    secureSocket: {cert: "/etc/ssl/custom-ca.pem"},
+    timeout: 60,
+    retryConfig: {count: 3, interval: 0.5, maxWaitInterval: 10},
+    poolConfig: {maxActiveConnections: 50}
+});
+```
+
+To give the credential calls other settings than S3, set `credentialProviderConfig`. It is used as given, with no field-by-field merge: a field left out gets the AWS SDK default. For example, S3 through a proxy and STS with a 10-second timeout and no `proxy` (STS is then reached directly, or through `HTTP_PROXY`/`HTTPS_PROXY` when those environment variables are set):
+
+```ballerina
+final s3:Client s3Client = check new ({
+    region: aws:US_EAST_1,
+    auth: {
+        roleArn: "<ROLE_ARN>",
+        sourceCredentials: auth:DEFAULT_CREDENTIALS
+    },
+    proxy: {host: "proxy.internal", port: 3128},
+    credentialProviderConfig: {timeout: 10}
+});
+```
+
+Setting `secureSocket.enable` to `false` turns off all certificate checks, and setting `secureSocket.verifyHostName` to `false` skips only the host name check. Either logs a warning; use them only for local development and testing. See the [specification](https://github.com/ballerina-platform/module-ballerinax-aws.s3/blob/master/docs/spec/spec.md) for all fields.
+
 ### Step 3: Invoke the connector operations
 
 Now, utilize the available connector operations. A sample use case is shown below.

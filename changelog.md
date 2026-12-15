@@ -5,6 +5,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## Unreleased
 
+### Added
+
+- Add the `proxy`, `secureSocket`, `timeout`, `retryConfig` and `poolConfig` client settings to `ConnectionConfig` by including the shared `aws:ClientConfig` record, including the `secureSocket.key` setting for mutual TLS. They apply to the S3 client and, unless `credentialProviderConfig` is set, to the STS/SSO credential calls
+
+- Add `credentialProviderConfig` to `ConnectionConfig`: client settings for the STS and SSO calls of the credential provider, used as given instead of the connection's settings when set
+
+### Changed
+
+- Updated the `ballerinax/aws` dependency to 1.2.1
+
 ## [4.1.1] - 2026-10-18
 
 ### Changed
