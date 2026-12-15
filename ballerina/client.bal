@@ -15,7 +15,6 @@
 // under the License.
 
 import ballerina/jballerina.java;
-import ballerinax/aws;
 
 # The AWS S3 Client Connector.
 # 
@@ -30,14 +29,7 @@ public isolated client class Client {
     # + config - The connection configuration
     # + return - An Error if initialization fails
     public isolated function init(*ConnectionConfig config) returns Error? {
-        Error? result = initClient(self, config);
-        if result is () {
-            // The S3 and STS/SSO clients are built natively, so the TLS warning is logged here, once per client, and
-            // only when the client was created. The credentialProviderConfig warning is logged whatever the auth
-            aws:logInsecureClientConfig(config?.secureSocket, "aws.s3");
-            aws:logInsecureClientConfig(config?.credentialProviderConfig?.secureSocket, "aws.s3");
-        }
-        return result;
+        return initClient(self, config);
     }
 
     # Creates an S3 bucket.
