@@ -7,7 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
-- Add the `proxy`, `secureSocket`, `timeout`, `retryConfig` and `poolConfig` client settings to `ConnectionConfig` by including the shared `aws:ClientConfig` record, including the `secureSocket.key` setting for mutual TLS. They apply to the S3 client and the STS/SSO credential calls
+- Add the `proxy`, `secureSocket`, `timeout`, `retryConfig` and `poolConfig` client settings to `ConnectionConfig` by including the shared `aws:ClientConfig` record, including the `secureSocket.key` setting for mutual TLS. They apply to the S3 client and, unless `credentialProviderConfig` is set, to the STS/SSO credential calls
 
 - Add `credentialProviderConfig` to `ConnectionConfig`: client settings for the STS and SSO calls of the credential provider, used as given instead of the connection's settings when set
 

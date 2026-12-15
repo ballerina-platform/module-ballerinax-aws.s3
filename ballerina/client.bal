@@ -33,7 +33,7 @@ public isolated client class Client {
         Error? result = initClient(self, config);
         if result is () {
             // The S3 and STS/SSO clients are built natively, so the TLS warning is logged here, once per client, and
-            // only when the client was created
+            // only when the client was created. The credentialProviderConfig warning is logged whatever the auth
             aws:logInsecureClientConfig(config?.secureSocket, "aws.s3");
             aws:logInsecureClientConfig(config?.credentialProviderConfig?.secureSocket, "aws.s3");
         }
