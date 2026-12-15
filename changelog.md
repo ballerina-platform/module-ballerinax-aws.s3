@@ -13,7 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
-- Updated the `ballerinax/aws` dependency to 1.2.1
+- Updated the `ballerinax/aws` dependency to 1.2.2, which bundles `commons-codec` for proxy basic authentication
 
 ## [4.1.1] - 2026-10-18
 
